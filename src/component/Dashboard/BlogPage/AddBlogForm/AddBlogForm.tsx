@@ -7,6 +7,8 @@ import {
   useAddBlogMutation,
   useEditBlogMutation,
 } from "../../../../redux/Features/Admin/adminApi";
+import Button from "../../../Reusable/Button/Button";
+import { toast } from "sonner";
 
 type BlogFormValues = {
   title: string;
@@ -29,8 +31,8 @@ const AddBlogForm = ({
   selectedBlogId?: string;
   isLoading?: boolean;
 }) => {
-  const [addBlog] = useAddBlogMutation();
-  const [editBlog] = useEditBlogMutation();
+  const [addBlog, {isLoading:isAdding}] = useAddBlogMutation();
+  const [editBlog , {isLoading:isEditing}] = useEditBlogMutation();
   const [content, setContent] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
@@ -74,9 +76,7 @@ const AddBlogForm = ({
     formData.append("title", data.title);
     formData.append("metaDescription", data.metaDescription);
     formData.append("content", content);
-   if (tags.length > 0) {
-  formData.append("tags", JSON.stringify(tags));
-}
+   tags.forEach((tag) => formData.append("tags[]", tag));
 
 
     if (data.image && data.image[0]) formData.append("file", data.image[0]);
@@ -90,7 +90,10 @@ const AddBlogForm = ({
           id: selectedBlogId,
           data: formData,
         }).unwrap();
-        if (response?.success) onClose();
+        if (response?.success) {
+          toast.success("Blog updated successfully");
+          onClose();
+        };
       }
     } catch (error) {
       console.error("❌ Failed to submit blog:", error);
@@ -223,12 +226,12 @@ const AddBlogForm = ({
                 >
                   Cancel
                 </button>
-                <button
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors cursor-pointer"
-                >
-                  {mode === "add" ? "Add Blog" : "Update Blog"}
-                </button>
+                  label={mode === "add" ? "Add Blog" : "Update Blog"}
+                  variant="primary"
+                  isLoading={isAdding || isEditing}
+                />
               </div>
             </form>
           </div>

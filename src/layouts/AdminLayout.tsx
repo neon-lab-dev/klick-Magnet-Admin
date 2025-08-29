@@ -4,9 +4,9 @@ import Header from "../component/Dashboard/Header/Header";
 
 const AdminLayout = () => {
   return (
-    <div className="flex bg-neutral-150">
+    <div className="flex bg-neutral-150 h-full">
       <Sidebar />
-      <div className="w-full flex flex-col">
+      <div className="w-full flex flex-col h-full">
         <Header/>
         <div className="px-5 py-4">
             <Outlet />
